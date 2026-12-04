@@ -69,25 +69,27 @@ app.post("/api/persons", (request, response) => {
     return generateErrorResponse(response, 400, "number missing");
   }
 
-  if (persons.find((person) => person.name === body.name)) {
-    return generateErrorResponse(response, 400, "This name is already in use");
-  }
+  // if (persons.find((person) => person.name === body.name)) {
+  //   return generateErrorResponse(response, 400, "This name is already in use");
+  // }
 
-  if (persons.find((person) => person.number === body.number)) {
-    return generateErrorResponse(
-      response,
-      400,
-      "This number is already in use",
-    );
-  }
+  // if (persons.find((person) => person.number === body.number)) {
+  //   return generateErrorResponse(
+  //     response,
+  //     400,
+  //     "This number is already in use",
+  //   );
+  // }
 
-  const person = {
+  const person = new Person({
     id: getRandomIntString(1000000),
     name: body.name,
     number: body.number || "No number provided",
-  };
+  });
 
-  persons = persons.concat(person);
+  person.save().then((result) => {
+      console.log("person saved!");
+    });
 
   response.json(person);
 });
