@@ -49,10 +49,6 @@ app.get("/api/persons/:id", (request, response) => {
   
 });
 
-const getRandomIntString = (max) => {
-  return Math.floor(Math.random() * max).toString();
-};
-
 const generateErrorResponse = (response, statusCode, message) => {
   return response.status(statusCode).json({
     error: message,
@@ -82,7 +78,6 @@ app.post("/api/persons", (request, response) => {
   // }
 
   const person = new Person({
-    id: getRandomIntString(1000000),
     name: body.name,
     number: body.number || "No number provided",
   });
