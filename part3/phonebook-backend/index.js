@@ -105,12 +105,33 @@ app.post("/api/persons", (request, response) => {
 app.delete("/api/persons/:id", (request, response, next) => {
   const id = request.params.id;
   Person.findByIdAndDelete(id)
+  // result callback parameter could be used for checking if a resource was actually deleted, and we could use that information for returning different status codes for the two cases
     .then(result => {
       response.status(204).end()
     })
     .catch(error => next(error))
 });
 
+app.put('/api/persons/:id', (request, response, next) => {
+  console.log(request.body)
+  const { name, number } = request.body
+
+  Person.findById(request.params.id)
+    .then(person => {
+      if (!person) {
+        return response.status(404).end()
+      }
+
+      person.number = number
+
+      return person.save().then((updatedperson) => {
+        response.json(updatedperson)
+      })
+    })
+    .catch(error => next(error))
+})
+
+// put this after all endpoints are registered
 app.use(unknownEndpoint)
 
 // this has to be the last loaded middleware, also all the routes should be registered before this!

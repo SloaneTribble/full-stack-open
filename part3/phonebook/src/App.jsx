@@ -54,8 +54,10 @@ const App = () => {
       number: newNumber,
     };
 
-    if (persons.find((person) => person.name === newName)) {
-      if (persons.find((person) => person.number === newNumber)) {
+    const foundPerson = persons.find((person) => person.name === newName)
+
+    if (foundPerson) {
+      if (foundPerson.number === newNumber) {
         alert(`"${newName} ${newNumber}" is a duplicate entry`);
         return;
       }
