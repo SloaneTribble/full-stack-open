@@ -34,20 +34,20 @@ app.get("/api/persons", (request, response) => {
   });
 });
 
-app.get("/api/persons/:id", (request, response) => {
-  const id = request.params.id;
-  console.log("Searching for person with id: ", id)
-
-  Person.find({ _id: id }).then((person) => {
-    if (person) {
-    response.json(person);
-  } else {
-    response.status(404).end();
-  }
-  });
-
-  
-});
+app.get('/api/persons/:id', (request, response) => {
+  Person.findById(request.params.id)
+    .then(person => {
+      if (person) {
+        response.json(person)
+      } else {
+        response.status(404).end()
+      }
+    })
+    .catch(error => {
+      console.log(error)
+      response.status(500).end()
+    })
+})
 
 const generateErrorResponse = (response, statusCode, message) => {
   return response.status(statusCode).json({
