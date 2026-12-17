@@ -66,7 +66,9 @@ const App = () => {
       return;
     }
 
-    personsService.create(personObject).then((returnedPerson) => {
+    personsService
+    .create(personObject)
+    .then((returnedPerson) => {
       setPersons(persons.concat(returnedPerson));
       const notificationObject = {
         message: `An entry for ${returnedPerson.name} has been created.`,
@@ -74,7 +76,10 @@ const App = () => {
       };
       showNotification(notificationObject);
       resetInputFields();
-    });
+    })
+    .catch(error => {
+      console.log(error)
+    })
   };
 
   const updatePerson = (personObject) => {
