@@ -13,23 +13,24 @@ const generateErrorResponse = (response, statusCode, message) => {
 };
 
 const unknownEndpoint = (request, response) => {
-  response.status(404).send({ error: 'unknown endpoint' })
-}
+  response.status(404).send({ error: "unknown endpoint" });
+};
 
 const errorHandler = (error, request, response, next) => {
-  console.error(error.message)
+  console.error(error.message);
 
-  if (error.name === 'CastError') {
-    return response.status(400).send({ error: 'malformatted id' })
-  } 
+  if (error.name === "CastError") {
+    return response.status(400).send({ error: "malformatted id" });
+  } else if (error.name === "VaidationError") {
+    return response.status(400).json({ error: error.message });
+  }
 
-  next(error)
-}
+  next(error);
+};
 
 // "whenever Express gets an HTTP GET request it will first check if the dist directory contains a file corresponding to the request's address"
 app.use(express.static("dist"));
 app.use(express.json());
-
 
 morgan.token("data", (req) => JSON.stringify(req.body));
 app.use(
@@ -54,21 +55,19 @@ app.get("/api/persons", (request, response) => {
   });
 });
 
-app.get('/api/persons/:id', (request, response, next) => {
+app.get("/api/persons/:id", (request, response, next) => {
   Person.findById(request.params.id)
-    .then(person => {
+    .then((person) => {
       if (person) {
-        response.json(person)
+        response.json(person);
       } else {
-        response.status(404).end()
+        response.status(404).end();
       }
     })
-    .catch(error => next(error))
-})
+    .catch((error) => next(error));
+});
 
-
-
-app.post("/api/persons", (request, response) => {
+app.post("/api/persons", (request, response, next) => {
   const body = request.body;
   if (!body.name) {
     return generateErrorResponse(response, 400, "name missing");
@@ -78,64 +77,54 @@ app.post("/api/persons", (request, response) => {
     return generateErrorResponse(response, 400, "number missing");
   }
 
-  // if (persons.find((person) => person.name === body.name)) {
-  //   return generateErrorResponse(response, 400, "This name is already in use");
-  // }
-
-  // if (persons.find((person) => person.number === body.number)) {
-  //   return generateErrorResponse(
-  //     response,
-  //     400,
-  //     "This number is already in use",
-  //   );
-  // }
-
   const person = new Person({
     name: body.name,
     number: body.number || "No number provided",
   });
 
-  person.save().then((result) => {
-      console.log("person saved!");
-    });
-
-  response.json(person);
+  person
+    .save()
+    .then((result) => {
+      console.log(result, "person saved!");
+      response.json(person);
+    })
+    .catch((error) => next(error));
 });
 
 app.delete("/api/persons/:id", (request, response, next) => {
   const id = request.params.id;
   Person.findByIdAndDelete(id)
-  // result callback parameter could be used for checking if a resource was actually deleted, and we could use that information for returning different status codes for the two cases
-    .then(result => {
-      response.status(204).end()
+    // result callback parameter could be used for checking if a resource was actually deleted, and we could use that information for returning different status codes for the two cases
+    .then((result) => {
+      response.status(204).end();
     })
-    .catch(error => next(error))
+    .catch((error) => next(error));
 });
 
-app.put('/api/persons/:id', (request, response, next) => {
-  console.log(request.body)
-  const { name, number } = request.body
+app.put("/api/persons/:id", (request, response, next) => {
+  console.log(request.body);
+  const { name, number } = request.body;
 
   Person.findById(request.params.id)
-    .then(person => {
+    .then((person) => {
       if (!person) {
-        return response.status(404).end()
+        return response.status(404).end();
       }
 
-      person.number = number
+      person.number = number;
 
       return person.save().then((updatedperson) => {
-        response.json(updatedperson)
-      })
+        response.json(updatedperson);
+      });
     })
-    .catch(error => next(error))
-})
+    .catch((error) => next(error));
+});
 
 // put this after all endpoints are registered
-app.use(unknownEndpoint)
+app.use(unknownEndpoint);
 
 // this has to be the last loaded middleware, also all the routes should be registered before this!
-app.use(errorHandler)
+app.use(errorHandler);
 
 const PORT = process.env.PORT;
 
